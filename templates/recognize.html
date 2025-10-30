@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nhận diện khuôn mặt</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+        min-height: 100vh;
+        padding: 20px;
+        line-height: 1.6;
+        color: #333;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding-top: 60px;
+      }
+
+      .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding: 30px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+      }
+
+      .home-btn {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        background: rgba(255, 255, 255, 0.25);
+        color: #fff;
+        padding: 10px 20px;
+        border-radius: 12px;
+        text-decoration: none;
+        z-index: 999;
+        font-weight: 600;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        line-height: 1;
+      }
+
+      .home-btn:hover {
+        background: rgba(255, 255, 255, 0.35);
+        transform: translateY(-2px);
+      }
+
+      .page-header h1 {
+        color: #2c3e50;
+        font-size: 2.5em;
+        margin-bottom: 10px;
+      }
+
+      .page-header p {
+        color: #7f8c8d;
+        font-size: 1.1em;
+      }
+
+      .upload-section {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        margin-bottom: 30px;
+        text-align: center;
+      }
+
+      .upload-section h2 {
+        color: #34495e;
+        margin-bottom: 20px;
+        font-size: 1.5em;
+      }
+
+      .upload-form {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .file-input-wrapper {
+        position: relative;
+        display: inline-block;
+        cursor: pointer;
+        background: linear-gradient(135deg, #5a67d8, #6b46c1);
+        color: white;
+        padding: 15px 30px;
+        border-radius: 25px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(90, 103, 216, 0.3);
+      }
+
+      .file-input-wrapper:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.05);
+      }
+
+      .file-input-wrapper input[type="file"] {
+        position: absolute;
+        left: -9999px;
+        opacity: 0;
+      }
+
+      .file-input-wrapper .icon {
+        margin-right: 10px;
+        font-size: 1.2em;
+      }
+
+      .submit-btn {
+        background: linear-gradient(135deg, #0ea5e9, #06b6d4);
+        color: white;
+        border: none;
+        padding: 15px 40px;
+        border-radius: 25px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3);
+      }
+
+      .submit-btn:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.05);
+      }
+
+      .results-section {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 30px;
+        margin-top: 30px;
+      }
+
+      .result-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        margin-bottom: 32px;
+      }
+
+      .card-header {
+        background: linear-gradient(135deg, #5a67d8, #6b46c1);
+        color: white;
+        padding: 20px;
+        text-align: center;
+      }
+
+      .card-header h3 {
+        font-size: 1.3em;
+        font-weight: 600;
+      }
+
+      .card-content {
+        padding: 20px;
+      }
+
+      .result-image {
+        width: 100%;
+        height: auto;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .info-list {
+        list-style: none;
+      }
+
+      .info-item {
+        background: linear-gradient(135deg, #f8f9ff, #f0f4ff);
+        margin-bottom: 15px;
+        padding: 20px;
+        border-radius: 10px;
+        border-left: 4px solid #5a67d8;
+        transition: all 0.3s ease;
+      }
+
+      .info-item:hover {
+        transform: translateX(5px);
+        box-shadow: 0 4px 12px rgba(90, 103, 216, 0.15);
+      }
+
+      .info-row {
+        display: flex;
+        margin-bottom: 8px;
+        align-items: center;
+      }
+
+      .info-label {
+        font-weight: 600;
+        color: #555;
+        min-width: 80px;
+        margin-right: 10px;
+      }
+
+      .info-value {
+        color: #333;
+        flex: 1;
+      }
+
+      .no-result {
+        text-align: center;
+        padding: 40px;
+        color: #7f8c8d;
+        font-style: italic;
+        background: #ecf0f1;
+        border-radius: 10px;
+        border: 2px dashed #bdc3c7;
+      }
+
+      .no-result .icon {
+        font-size: 3em;
+        margin-bottom: 15px;
+        display: block;
+      }
+
+      .selected-file {
+        margin-top: 15px;
+        padding: 10px 20px;
+        background: #e8f4ff;
+        border-radius: 20px;
+        color: #5a67d8;
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <a href="{{ url_for('home.index') }}" class="home-btn">
+      <i class="fas fa-home"></i> Trang chủ
+    </a>
+
+    <div class="container">
+      <div class="page-header">
+        <h1><i class="fas fa-search"></i> Nhận diện khuôn mặt</h1>
+        <p>Upload ảnh để nhận diện và xác định danh tính</p>
+      </div>
+
+      <div class="upload-section">
+        <h2><i class="fas fa-upload"></i> Tải lên hình ảnh</h2>
+        <form method="post" enctype="multipart/form-data" class="upload-form">
+          <label for="file-input" class="file-input-wrapper">
+            <span class="icon"><i class="fas fa-folder-open"></i></span>
+            Chọn file ảnh
+            <input type="file" id="file-input" name="file" accept="image/*" />
+          </label>
+          <div
+            id="selected-file"
+            class="selected-file"
+            style="display: none"
+          ></div>
+          <div
+            id="preview-container"
+            style="display: none; text-align: center; margin: 16px 0"
+          >
+            <img
+              id="preview-image"
+              src=""
+              alt="Ảnh đã chọn"
+              style="
+                max-width: 320px;
+                max-height: 220px;
+                border-radius: 12px;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+              "
+            />
+          </div>
+          <button type="submit" class="submit-btn">
+            <i class="fas fa-bolt"></i> Bắt đầu nhận diện
+          </button>
+        </form>
+      </div>
+
+      {% if out %}
+      <div class="results-section">
+        <div class="result-card">
+          <div class="card-header">
+            <h3><i class="fas fa-image"></i> Kết quả nhận diện</h3>
+          </div>
+          <div class="card-content">
+            <img
+              src="{{ url_for('recognize.get_output', filename=out) }}"
+              class="result-image"
+              alt="Kết quả nhận diện"
+            />
+          </div>
+        </div>
+
+        <div class="result-card">
+          <div class="card-header">
+            <h3><i class="fas fa-user"></i> Thông tin nhận diện</h3>
+          </div>
+          <div class="card-content">
+            {% if infos and infos|length > 0 %}
+            <ul
+              class="info-list"
+              style="max-height: 400px; overflow-y: auto; padding-right: 8px"
+            >
+              {% for info in infos %}
+              <li class="info-item">
+                <div class="info-row">
+                  <span class="info-label"
+                    ><i class="fas fa-user"></i> Họ tên:</span
+                  >
+                  <span class="info-value">{{ info.fullname }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label"
+                    ><i class="fas fa-id-card"></i> Mã ID:</span
+                  >
+                  <span class="info-value">{{ info.label }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label"
+                    ><i class="fas fa-graduation-cap"></i> Lớp:</span
+                  >
+                  <span class="info-value"
+                    >{{ info.classname or 'Chưa cập nhật' }}</span
+                  >
+                </div>
+                <div class="info-row">
+                  <span class="info-label"
+                    ><i class="fas fa-info-circle"></i> Mô tả:</span
+                  >
+                  <span class="info-value">{{ info.desc }}</span>
+                </div>
+              </li>
+              {% endfor %}
+            </ul>
+            {% else %}
+            <div class="no-result">
+              <span class="icon"><i class="fas fa-times-circle"></i></span>
+              <strong>Không nhận diện được khuôn mặt nào</strong><br />
+              <small>Hãy thử với ảnh khác có khuôn mặt rõ ràng hơn</small>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <script>
+        // Hiển thị ảnh preview khi chọn file
+        document
+          .getElementById("file-input")
+          .addEventListener("change", function (e) {
+            const previewContainer =
+              document.getElementById("preview-container");
+            const previewImage = document.getElementById("preview-image");
+            const file = e.target.files[0];
+            if (file) {
+              const reader = new FileReader();
+              reader.onload = function (ev) {
+                previewImage.src = ev.target.result;
+                previewContainer.style.display = "block";
+              };
+              reader.readAsDataURL(file);
+            } else {
+              previewContainer.style.display = "none";
+              previewImage.src = "";
+            }
+          });
+        // Hiển thị tên file đã chọn
+        document
+          .getElementById("file-input")
+          .addEventListener("change", function (e) {
+            const selectedFileDiv = document.getElementById("selected-file");
+            const fileName = e.target.files[0] ? e.target.files[0].name : "";
+
+            if (fileName) {
+              selectedFileDiv.textContent = `✅ Đã chọn: ${fileName}`;
+              selectedFileDiv.style.display = "block";
+            } else {
+              selectedFileDiv.style.display = "none";
+            }
+          });
+
+        // Kéo thả file
+        const uploadSection = document.querySelector(".upload-section");
+        const fileInput = document.getElementById("file-input");
+
+        ["dragenter", "dragover", "dragleave", "drop"].forEach((eventName) => {
+          uploadSection.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+
+        ["dragenter", "dragover"].forEach((eventName) => {
+          uploadSection.addEventListener(eventName, highlight, false);
+        });
+
+        ["dragleave", "drop"].forEach((eventName) => {
+          uploadSection.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight(e) {
+          uploadSection.style.background = "#e8f4f8";
+        }
+
+        function unhighlight(e) {
+          uploadSection.style.background = "white";
+        }
+
+        uploadSection.addEventListener("drop", handleDrop, false);
+
+        function handleDrop(e) {
+          const files = e.dataTransfer.files;
+          if (files.length > 0) {
+            fileInput.files = files;
+            // Trigger change event
+            const event = new Event("change", { bubbles: true });
+            fileInput.dispatchEvent(event);
+          }
+        }
+      </script>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chụp ảnh người dùng</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+        min-height: 100vh;
+        padding: 20px;
+        color: #333;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      .header {
+        text-align: center;
+        color: white;
+        margin-bottom: 40px;
+      }
+
+      .header h1 {
+        font-size: 2.5em;
+        font-weight: 300;
+        margin-bottom: 10px;
+      }
+
+      .header p {
+        font-size: 1.1em;
+        opacity: 0.9;
+      }
+
+      .back-btn {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        background: rgba(255, 255, 255, 0.25);
+        color: #fff;
+        padding: 10px 20px;
+        border-radius: 12px;
+        text-decoration: none;
+        z-index: 999;
+        font-weight: 600;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        line-height: 1;
+      }
+
+      .back-btn:hover {
+        background: rgba(255, 255, 255, 0.35);
+        transform: translateY(-2px);
+      }
+
+      .form-section {
+        background: white;
+        border-radius: 15px;
+        padding: 40px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        margin-bottom: 30px;
+      }
+
+      .form-section h2 {
+        color: #333;
+        font-size: 1.5em;
+        margin-bottom: 25px;
+        text-align: center;
+      }
+
+      .form-row {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+
+      .form-group {
+        flex: 1;
+      }
+
+      .form-group label {
+        display: block;
+        color: #555;
+        font-weight: 500;
+        margin-bottom: 8px;
+        font-size: 1em;
+      }
+
+      .form-group input {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e1e5e9;
+        border-radius: 8px;
+        font-size: 1em;
+        background: #f8f9fa;
+      }
+
+      .form-group input:focus {
+        outline: none;
+        border-color: #5a67d8;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(90, 103, 216, 0.1);
+      }
+
+      .start-btn {
+        width: 100%;
+        background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+        color: white;
+        border: none;
+        padding: 15px;
+        font-size: 1.1em;
+        font-weight: 600;
+        border-radius: 10px;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(90, 103, 216, 0.3);
+        transition: all 0.3s ease;
+      }
+
+      .start-btn:hover {
+        filter: brightness(1.05);
+        transform: translateY(-2px);
+      }
+
+      .camera-section {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        display: none;
+      }
+
+      .camera-section h2 {
+        color: #333;
+        font-size: 1.5em;
+        margin-bottom: 20px;
+      }
+
+      .video-container {
+        position: relative;
+        display: inline-block;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        margin-bottom: 25px;
+      }
+
+      #videoStream {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        border: none;
+      }
+
+      .camera-controls {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .control-btn {
+        padding: 12px 25px;
+        font-size: 1em;
+        font-weight: 500;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      .stop-btn {
+        background: #dc3545;
+        color: white;
+      }
+
+      .stop-btn:hover {
+        background: #c82333;
+      }
+
+      .reload-btn {
+        background: #6c757d;
+        color: white;
+      }
+
+      .reload-btn:hover {
+        background: #545b62;
+      }
+
+      .status-message {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 8px;
+        font-weight: 500;
+      }
+
+      .status-success {
+        background: rgba(40, 167, 69, 0.1);
+        color: #28a745;
+        border: 1px solid rgba(40, 167, 69, 0.3);
+      }
+
+      .status-error {
+        background: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+        border: 1px solid rgba(220, 53, 69, 0.3);
+      }
+    </style>
+  </head>
+  <body>
+    <a href="{{ url_for('home.index') }}" class="back-btn">
+      <i class="fas fa-home"></i> Trang chủ
+    </a>
+
+    <div class="container">
+      <div class="header">
+        <h1><i class="fas fa-camera"></i> Thêm người dùng mới</h1>
+        <p>Nhập thông tin và chụp ảnh để thêm vào hệ thống</p>
+      </div>
+
+      <div class="form-section">
+        <h2>Thông tin cá nhân</h2>
+        <form id="captureForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fullname"
+                ><i class="fas fa-user"></i> Họ và tên:</label
+              >
+              <input
+                type="text"
+                id="fullname"
+                name="fullname"
+                required
+                placeholder="Nhập họ tên đầy đủ"
+              />
+            </div>
+            <div class="form-group">
+              <label for="classname"
+                ><i class="fas fa-graduation-cap"></i> Lớp/Khóa học:</label
+              >
+              <input
+                type="text"
+                id="classname"
+                name="classname"
+                required
+                placeholder="Ví dụ: DH22TIN07, DH, ..."
+              />
+            </div>
+          </div>
+          <button type="submit" class="start-btn">
+            <i class="fas fa-play-circle"></i> Bắt đầu chụp ảnh
+          </button>
+        </form>
+      </div>
+
+      <div class="camera-section" id="cameraSection">
+        <h2><i class="fas fa-video"></i> Camera đang hoạt động</h2>
+        <p style="color: #666; margin-bottom: 20px">
+          Đảm bảo khuôn mặt hiện rõ trong khung hình
+        </p>
+
+        <div class="video-container">
+          <img
+            id="videoStream"
+            src=""
+            width="640"
+            height="480"
+            alt="Video stream"
+          />
+        </div>
+
+        <div class="camera-controls">
+          <button id="stopBtn" class="control-btn stop-btn">
+            <i class="fas fa-save"></i> Lưu
+          </button>
+          <button
+            onclick="window.location.reload()"
+            class="control-btn reload-btn"
+          >
+            <i class="fas fa-redo"></i> Thử lại
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const form = document.getElementById("captureForm");
+      const cameraSection = document.getElementById("cameraSection");
+      const stream = document.getElementById("videoStream");
+      const stopBtn = document.getElementById("stopBtn");
+
+      // Khôi phục giá trị form từ localStorage khi tải lại trang
+      window.addEventListener("DOMContentLoaded", () => {
+        const savedFullname = localStorage.getItem("capture_fullname");
+        const savedClassname = localStorage.getItem("capture_classname");
+        if (savedFullname)
+          document.getElementById("fullname").value = savedFullname;
+        if (savedClassname)
+          document.getElementById("classname").value = savedClassname;
+      });
+
+      // Lưu giá trị form vào localStorage khi thay đổi
+      document.getElementById("fullname").addEventListener("input", (e) => {
+        localStorage.setItem("capture_fullname", e.target.value);
+      });
+      document.getElementById("classname").addEventListener("input", (e) => {
+        localStorage.setItem("capture_classname", e.target.value);
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const fullname = document.getElementById("fullname").value.trim();
+        const classname = document.getElementById("classname").value.trim();
+
+        // Lưu lại giá trị khi submit
+        localStorage.setItem("capture_fullname", fullname);
+        localStorage.setItem("capture_classname", classname);
+
+        if (!fullname || !classname) {
+          showStatus("Vui lòng nhập đầy đủ họ tên và lớp!", "error");
+          return;
+        }
+
+        try {
+          const body = new URLSearchParams({ fullname, classname });
+          const res = await fetch("/add_user/capture/start", {
+            method: "POST",
+            body,
+          });
+
+          if (res.ok) {
+            cameraSection.style.display = "block";
+            stream.src = "/add_user/capture/video";
+            cameraSection.scrollIntoView({
+              behavior: "smooth",
+              block: "center",
+            });
+          } else {
+            const errorText = await res.text();
+            showStatus(errorText, "error");
+          }
+        } catch (error) {
+          showStatus("Lỗi kết nối. Vui lòng thử lại!", "error");
+        }
+      });
+
+      stopBtn.addEventListener("click", async () => {
+        try {
+          await fetch("/add_user/capture/stop");
+          showStatus("✅ Đã lưu thông tin thành công!", "success");
+
+          // Xóa giá trị đã lưu khi hoàn tất
+          localStorage.removeItem("capture_fullname");
+          localStorage.removeItem("capture_classname");
+
+          setTimeout(() => {
+            window.location.href = "/dashboard";
+          }, 2000);
+        } catch (error) {
+          showStatus("Lỗi khi lưu dữ liệu. Vui lòng thử lại!", "error");
+        }
+      });
+
+      function showStatus(message, type) {
+        const existingStatus = document.querySelector(".status-message");
+        if (existingStatus) {
+          existingStatus.remove();
+        }
+
+        const statusDiv = document.createElement("div");
+        statusDiv.className = `status-message status-${type}`;
+        statusDiv.textContent = message;
+
+        const formSection = document.querySelector(".form-section");
+        formSection.appendChild(statusDiv);
+
+        setTimeout(() => {
+          if (statusDiv.parentNode) {
+            statusDiv.remove();
+          }
+        }, 5000);
+      }
+    </script>
+  </body>
+</html>

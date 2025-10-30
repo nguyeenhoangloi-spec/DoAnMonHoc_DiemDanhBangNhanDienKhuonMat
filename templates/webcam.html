@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Webcam Recognition</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .home-btn {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        background: rgba(255, 255, 255, 0.25);
+        color: #fff;
+        padding: 10px 20px;
+        border-radius: 12px;
+        text-decoration: none;
+        z-index: 999;
+        font-weight: 600;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        line-height: 1;
+      }
+
+      .home-btn:hover {
+        background: rgba(255, 255, 255, 0.35);
+        transform: translateY(-2px);
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+        color: white;
+      }
+
+      .header h1 {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .header p {
+        font-size: 1.1em;
+        opacity: 0.9;
+      }
+
+      .controls {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      .btn {
+        background: linear-gradient(135deg, #4caf50, #45a049);
+        border: none;
+        color: white;
+        padding: 12px 24px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 16px;
+        margin: 0 10px;
+        cursor: pointer;
+        border-radius: 25px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        filter: brightness(1.05);
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .btn.stop {
+        background: linear-gradient(135deg, #f44336, #e91e63);
+      }
+
+      .btn.reload {
+        background: linear-gradient(135deg, #546e7a, #37474f);
+      }
+
+      .btn.reset {
+        background: linear-gradient(135deg, #ff5252, #f44336);
+        font-size: 14px;
+        padding: 8px 16px;
+      }
+
+      .btn.export {
+        background: linear-gradient(135deg, #10b981, #06b6d4);
+        padding: 10px 18px;
+        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        white-space: nowrap;
+        min-width: fit-content;
+      }
+
+      .excel-btn {
+        background: linear-gradient(135deg, #217346, #28a745) !important;
+      }
+
+      .highlight-text {
+        color: #ffe082;
+        font-weight: 500;
+      }
+
+      .attendance-title {
+        margin: 0;
+        font-size: 1.2em;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .attendance-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 5px;
+      }
+
+      .reset-btn {
+        background: linear-gradient(135deg, #dc2626, #b91c1c) !important;
+        padding: 10px 18px;
+        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        white-space: nowrap;
+        min-width: fit-content;
+      }
+
+      .reset-btn:hover {
+        background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+        box-shadow: 0 6px 20px rgba(220, 38, 38, 0.4);
+      }
+
+      .empty-attendance {
+        color: #999;
+        font-style: italic;
+        text-align: center;
+        padding: 20px;
+      }
+
+      .attendance-item {
+        padding: 12px 15px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        align-items: center;
+        transition: background 0.2s ease;
+      }
+
+      .attendance-item:hover {
+        background: #f8f9ff;
+      }
+
+      .attendance-item:last-child {
+        border-bottom: none;
+      }
+
+      .attendance-number {
+        color: #5a67d8;
+        font-weight: 600;
+        min-width: 30px;
+      }
+
+      .confidence-fill {
+        width: var(--confidence-width, 0%);
+      }
+
+      .info-row-margin {
+        margin-top: 10px;
+      }
+
+      .main-content {
+        display: grid;
+        grid-template-columns: 3fr 2fr;
+        gap: 30px;
+        margin-bottom: 20px;
+      }
+
+      .video-section {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        text-align: center;
+      }
+
+      .video-section h2 {
+        color: #333;
+        margin-bottom: 15px;
+        font-size: 1.5em;
+      }
+
+      #video {
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        max-width: 100%;
+        height: auto;
+        background: #f0f0f0;
+      }
+
+      .video-status {
+        margin-top: 15px;
+        padding: 10px;
+        border-radius: 8px;
+        font-size: 0.95em;
+        color: #555;
+      }
+
+      .loading-indicator {
+        display: none;
+        margin-top: 15px;
+        padding: 15px;
+        background: #fff3cd;
+        border-radius: 8px;
+        color: #856404;
+        font-weight: 500;
+      }
+
+      .loading-indicator.active {
+        display: block;
+      }
+
+      .loading-spinner {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #5a67d8;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-right: 10px;
+        vertical-align: middle;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .info-section {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        display: flex;
+        flex-direction: column;
+        max-height: 600px;
+      }
+
+      .info-section h2 {
+        color: #333;
+        margin-bottom: 15px;
+        font-size: 1.5em;
+        text-align: center;
+        border-bottom: 2px solid #5a67d8;
+        padding-bottom: 10px;
+      }
+
+      .info-section h3 {
+        color: #5a67d8;
+        font-size: 1.2em;
+        text-align: center;
+        margin-top: 20px;
+        margin-bottom: 10px;
+      }
+
+      #person-info {
+        flex: 1;
+        overflow-y: auto;
+        margin-bottom: 15px;
+        min-height: 200px;
+      }
+
+      #attendance-list {
+        max-height: 180px;
+        overflow-y: auto;
+        background: #f8f9fa;
+        padding: 10px;
+        border-radius: 10px;
+        border: 1px solid #e0e0e0;
+      }
+
+      .info-item {
+        background: linear-gradient(135deg, #f8f9ff, #f0f4ff);
+        margin-bottom: 15px;
+        padding: 15px;
+        border-radius: 10px;
+        border-left: 4px solid #5a67d8;
+        transition: all 0.3s ease;
+        min-width: 220px;
+        box-shadow: 0 2px 8px rgba(90, 103, 216, 0.1);
+      }
+
+      .info-item:hover {
+        transform: translateX(5px);
+        box-shadow: 0 4px 12px rgba(90, 103, 216, 0.15);
+      }
+
+      .info-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+
+      .info-label {
+        font-weight: 600;
+        color: #555;
+        min-width: 80px;
+      }
+
+      .info-value {
+        color: #333;
+        text-align: right;
+        font-weight: 500;
+      }
+
+      #no-person {
+        color: #999;
+        font-style: italic;
+        text-align: center;
+        padding: 40px 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border: 2px dashed #ddd;
+      }
+
+      .status-indicator {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 8px;
+      }
+
+      .status-active {
+        background: #4caf50;
+        box-shadow: 0 0 10px #4caf50;
+      }
+
+      .status-inactive {
+        background: #f44336;
+      }
+
+      .confidence-bar {
+        background: #e0e0e0;
+        border-radius: 10px;
+        height: 8px;
+        margin-top: 5px;
+      }
+
+      .confidence-fill {
+        background: linear-gradient(90deg, #5a67d8, #6b46c1, #5a67d8);
+        height: 100%;
+        border-radius: 10px;
+        transition: width 0.3s ease;
+        box-shadow: 0 2px 8px rgba(90, 103, 216, 0.3);
+      }
+
+      /* Notification toast */
+      .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: white;
+        padding: 15px 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        z-index: 1000;
+        display: none;
+        min-width: 300px;
+        animation: slideIn 0.3s ease;
+      }
+
+      .notification.show {
+        display: block;
+      }
+
+      .notification.error {
+        border-left: 4px solid #f44336;
+      }
+
+      .notification.success {
+        border-left: 4px solid #4caf50;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateX(400px);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      .attendance-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 20px;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e0e0e0;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .attendance-counter {
+        background: linear-gradient(135deg, #5a67d8, #6b46c1);
+        color: white;
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 0.9em;
+        font-weight: 600;
+        box-shadow: 0 2px 8px rgba(90, 103, 216, 0.3);
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <a href="{{ url_for('home.index') }}" class="home-btn">
+      <i class="fas fa-home"></i> Trang chủ
+    </a>
+    <div class="container">
+      <div class="header">
+        <h1><i class="fas fa-video"></i> Nhận diện khuôn mặt qua Webcam</h1>
+        <p>
+          Chào mừng bạn!<br />Hệ thống sẽ nhận diện khuôn mặt và hiển thị thông
+          tin ngay khi bạn xuất hiện trước camera.<br /><span
+            class="highlight-text"
+            >Hãy đảm bảo khuôn mặt rõ nét, không bị che khuất.</span
+          >
+        </p>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="startBtn" onclick="startWebcam()">
+          <span class="status-indicator status-inactive"></span>
+          Bắt đầu nhận diện
+        </button>
+        <button class="btn stop" id="stopBtn" onclick="stopWebcam()">
+          <i class="fas fa-stop"></i>
+          Dừng camera
+        </button>
+        <button class="btn reload" id="reloadBtn" onclick="reloadWebcam();">
+          <i class="fas fa-sync-alt"></i> Làm mới
+        </button>
+      </div>
+
+      <!-- Notification toast -->
+      <div id="notification" class="notification"></div>
+
+      <div class="main-content">
+        <div class="video-section">
+          <h2><i class="fas fa-camera"></i> Camera</h2>
+          <img
+            id="video"
+            width="640"
+            height="480"
+            alt="Video feed sẽ hiển thị tại đây"
+          />
+          <div class="loading-indicator" id="loadingIndicator">
+            <span class="loading-spinner"></span>
+            Đang khởi động camera, vui lòng chờ...
+          </div>
+          <div class="video-status">
+            <i class="fas fa-info-circle"></i> Hướng dẫn: Nhấn "Bắt đầu nhận
+            diện" để khởi động camera. Đưa khuôn mặt vào khung hình để hệ thống
+            nhận diện.
+          </div>
+        </div>
+
+        <div class="info-section">
+          <h2><i class="fas fa-user"></i> Thông tin nhận diện</h2>
+          <div id="person-info">
+            <div id="no-person">
+              <i class="fas fa-camera"></i> Camera chưa khởi động<br /><small
+                >Nhấn "Bắt đầu nhận diện" để bắt đầu</small
+              >
+            </div>
+          </div>
+
+          <div class="attendance-header">
+            <h3 class="attendance-title">
+              <i class="fas fa-clipboard-list"></i> Danh sách đã điểm danh
+            </h3>
+            <span class="attendance-counter" id="attendanceCounter"
+              >0 người</span
+            >
+          </div>
+
+          <div class="attendance-actions">
+            <button class="btn export excel-btn" onclick="exportAttendance();">
+              <i class="fas fa-file-excel"></i> Xuất Excel
+            </button>
+            <button class="btn reset reset-btn" onclick="resetAttendance();">
+              <i class="fas fa-trash-alt"></i> Xóa danh sách
+            </button>
+          </div>
+
+          <div id="attendance-list">
+            <div class="empty-attendance">
+              <i class="fas fa-user-slash"></i> Chưa có ai được điểm danh
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let infoInterval = null;
+      let isActive = false;
+
+      // Hàm hiển thị notification
+      function showNotification(message, type = "error") {
+        const notification = document.getElementById("notification");
+        notification.textContent = message;
+        notification.className = `notification ${type} show`;
+        setTimeout(() => {
+          notification.classList.remove("show");
+        }, 3000);
+      }
+
+      function updateButtonStatus(active) {
+        isActive = active;
+        const startBtn = document.getElementById("startBtn");
+        const stopBtn = document.getElementById("stopBtn");
+
+        const startIndicator = startBtn.querySelector(".status-indicator");
+
+        if (active) {
+          startIndicator.className = "status-indicator status-active";
+          startBtn.innerHTML =
+            '<span class="status-indicator status-active"></span> Camera đang hoạt động';
+          startBtn.disabled = true;
+          stopBtn.disabled = false;
+        } else {
+          startIndicator.className = "status-indicator status-inactive";
+          startBtn.innerHTML =
+            '<span class="status-indicator status-inactive"></span> Bắt đầu nhận diện';
+          startBtn.disabled = false;
+          stopBtn.disabled = true;
+        }
+      }
+
+      function showLoading(show) {
+        const loader = document.getElementById("loadingIndicator");
+        if (show) {
+          loader.classList.add("active");
+        } else {
+          loader.classList.remove("active");
+        }
+      }
+
+      function startWebcam() {
+        if (isActive) return;
+
+        showLoading(true);
+        document.getElementById("startBtn").disabled = true;
+
+        fetch("/webcam/start?mirror=0")
+          .then((response) => response.text())
+          .then((data) => {
+            showLoading(false);
+            if (data === "Started") {
+              document.getElementById("video").src = "/webcam/video_feed";
+              updateButtonStatus(true);
+              updatePersonInfo();
+              infoInterval = setInterval(updatePersonInfo, 1000);
+            } else {
+              showNotification("Lỗi khởi động camera", "error");
+              document.getElementById("startBtn").disabled = false;
+            }
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+            showLoading(false);
+            showNotification("Không thể kết nối đến camera", "error");
+            document.getElementById("startBtn").disabled = false;
+          });
+      }
+
+      function stopWebcam() {
+        fetch("/webcam/stop")
+          .then((response) => response.text())
+          .then((data) => {
+            document.getElementById("video").src = "";
+            updateButtonStatus(false);
+
+            if (infoInterval) {
+              clearInterval(infoInterval);
+              infoInterval = null;
+            }
+
+            document.getElementById("person-info").innerHTML =
+              '<div id="no-person"><i class="fas fa-camera"></i> Camera đã tắt<br><small>Nhấn "Bắt đầu nhận diện" để bắt đầu lại</small></div>';
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+          });
+      }
+
+      // Sửa hàm reloadWebcam để gọi API reload trước khi reload trang
+      function reloadWebcam() {
+        fetch("/webcam/reload", { method: "POST" })
+          .then(() => fetch("/webcam/stop"))
+          .then(() => location.reload());
+      }
+
+      const attendanceSet = new Set();
+
+      function resetAttendance() {
+        attendanceSet.clear();
+        updateAttendanceCounter();
+        document.getElementById("attendance-list").innerHTML =
+          "<div class='empty-attendance'><i class='fas fa-user-slash'></i> Chưa có ai được điểm danh</div>";
+        showNotification("Đã xóa danh sách điểm danh", "success");
+      }
+
+      function exportAttendance() {
+        if (attendanceSet.size === 0) {
+          showNotification("Chưa có ai được điểm danh", "error");
+          return;
+        }
+
+        // Chuyển Set thành Array và gửi lên server
+        const labels = Array.from(attendanceSet);
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = "{{ url_for('history.export_webcam_attendance') }}";
+        form.target = "_blank";
+
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = "labels";
+        input.value = JSON.stringify(labels);
+        form.appendChild(input);
+
+        document.body.appendChild(form);
+        form.submit();
+        document.body.removeChild(form);
+
+        showNotification("Đang xuất file Excel...", "success");
+      }
+
+      function updateAttendanceCounter() {
+        const counter = document.getElementById("attendanceCounter");
+        const count = attendanceSet.size;
+        counter.textContent = `${count} người`;
+      }
+
+      function updateAttendanceList(persons) {
+        persons.forEach((person) => {
+          if (person.label && person.label !== "Unknown") {
+            if (!attendanceSet.has(person.label)) {
+              attendanceSet.add(person.label);
+            }
+          }
+        });
+
+        const html = Array.from(attendanceSet)
+          .map(
+            (label, idx) =>
+              `<div class='attendance-item'>
+                <span class='attendance-number'>${idx + 1}.</span> 
+                <b>${label}</b>
+              </div>`
+          )
+          .join("");
+        document.getElementById("attendance-list").innerHTML =
+          html ||
+          "<div class='empty-attendance'><i class='fas fa-user-slash'></i> Chưa có ai được điểm danh</div>";
+        updateAttendanceCounter();
+      }
+
+      // Lưu thông tin chi tiết của từng người đã nhận diện cho cả phần person-info
+      const personInfoMap = new Map();
+      function updatePersonInfo() {
+        fetch("/webcam/get_person_info")
+          .then((response) => response.json())
+          .then((data) => {
+            if (Array.isArray(data) && data.length > 0) {
+              data.forEach((person) => {
+                if (person.label && person.label !== "Unknown") {
+                  if (!personInfoMap.has(person.label)) {
+                    personInfoMap.set(person.label, person);
+                  } else {
+                    // Nếu đã có, chỉ cập nhật thời gian và độ tin cậy mới nhất
+                    const old = personInfoMap.get(person.label);
+                    personInfoMap.set(person.label, { ...old, ...person });
+                  }
+                }
+              });
+            }
+            const infoDiv = document.getElementById("person-info");
+            if (personInfoMap.size > 0) {
+              infoDiv.innerHTML = Array.from(personInfoMap.values())
+                .map((person, idx) => {
+                  const confidence = parseFloat(
+                    person.confidence.replace("%", "")
+                  );
+                  return `
+                    <div class="info-item">
+                      <div class="info-row">
+                        <span class="info-label">${
+                          idx + 1
+                        }. <i class="fas fa-user"></i> Họ tên:</span>
+                        <span class="info-value">${person.fullname}</span>
+                      </div>
+                      <div class="info-row">
+                        <span class="info-label"><i class="fas fa-graduation-cap"></i> Lớp:</span>
+                        <span class="info-value">${
+                          person.classname || ""
+                        }</span>
+                      </div>
+                      <div class="info-row">
+                        <span class="info-label"><i class="fas fa-id-card"></i> Mã ID:</span>
+                        <span class="info-value">${person.label}</span>
+                      </div>
+                      <div class="info-row">
+                        <span class="info-label"><i class="fas fa-file-alt"></i> Mô tả:</span>
+                        <span class="info-value">${person.desc}</span>
+                      </div>
+                      <div class="info-row">
+                        <span class="info-label"><i class="fas fa-chart-bar"></i> Độ tin cậy:</span>
+                        <span class="info-value">${person.confidence}</span>
+                      </div>
+                      <div class="confidence-bar">
+                        <div class="confidence-fill" style="--confidence-width: ${confidence}%"></div>
+                      </div>
+                      <div class="info-row info-row-margin">
+                        <span class="info-label"><i class="fas fa-clock"></i> Thời gian:</span>
+                        <span class="info-value">${person.time}</span>
+                      </div>
+                    </div>
+                  `;
+                })
+                .join("");
+            } else {
+              infoDiv.innerHTML =
+                '<div id="no-person"><i class="fas fa-search"></i> Đang tìm kiếm...<br><small>Hãy di chuyển vào khung hình</small></div>';
+            }
+            updateAttendanceList(data);
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+            document.getElementById("person-info").innerHTML =
+              '<div id="no-person"><i class="fas fa-exclamation-triangle"></i> Lỗi kết nối<br><small>Không thể lấy thông tin nhận diện</small></div>';
+          });
+      }
+
+      // Gọi API reload khi trang vừa load
+      window.addEventListener("DOMContentLoaded", function () {
+        fetch("/webcam/reload", { method: "POST" });
+      });
+
+      // Khởi tạo trạng thái ban đầu
+      updateButtonStatus(false);
+    </script>
+  </body>
+</html>
